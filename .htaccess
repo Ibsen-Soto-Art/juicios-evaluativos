@@ -1,0 +1,74 @@
+# ============================================================
+# .htaccess — Sistema de Gestión de Juicios Evaluativos
+# ============================================================
+
+# Forzar UTF-8 en respuestas HTTP
+AddDefaultCharset UTF-8
+
+# Activar rewrite engine
+Options -Indexes
+Options -MultiViews
+
+# ----------------------------------------------------------
+# Bloquear acceso directo a directorios internos
+# ----------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Bloquear config/, modelos/, includes/
+    RewriteRule ^config/       - [F,L]
+    RewriteRule ^modelos/      - [F,L]
+    RewriteRule ^includes/     - [F,L]
+    RewriteRule ^uploads/      - [F,L]
+    RewriteRule ^sql/          - [F,L]
+</IfModule>
+
+# ----------------------------------------------------------
+# Protección adicional por <FilesMatch>
+# ----------------------------------------------------------
+<FilesMatch "\.(env|log|sql|bak|sh|git)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Bloquear acceso directo a archivos PHP en carpetas internas
+<FilesMatch "^(conexion|helpers|auth|sidebar|header|footer)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ----------------------------------------------------------
+# Cabeceras de seguridad
+# ----------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ----------------------------------------------------------
+# Páginas de error personalizadas
+# ----------------------------------------------------------
+ErrorDocument 403 /public/index.php
+ErrorDocument 404 /public/index.php
+
+# ----------------------------------------------------------
+# Compresión GZIP para assets
+# ----------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/plain
+</IfModule>
+
+# ----------------------------------------------------------
+# Cache de assets estáticos
+# ----------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css              "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/png             "access plus 1 month"
+    ExpiresByType image/jpeg            "access plus 1 month"
+    ExpiresByType image/svg+xml         "access plus 1 week"
+</IfModule>
