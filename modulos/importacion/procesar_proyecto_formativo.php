@@ -26,7 +26,7 @@ if ($accion === 'cancelar') {
 // ── Parsear PDF ───────────────────────────────────────────────────────────
 if ($accion === 'parsear') {
     if (empty($_FILES['archivoPdf']['tmp_name']) || $_FILES['archivoPdf']['error'] !== UPLOAD_ERR_OK) {
-        flash('error', 'No se recibió ningún archivo o hubo un error al subirlo.');
+        mensajeFlash('error', 'No se recibió ningún archivo o hubo un error al subirlo.');
         header('Location: proyecto_formativo.php');
         exit;
     }
@@ -37,7 +37,7 @@ if ($accion === 'parsear') {
     $ext  = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
     $mime = mime_content_type($archivo['tmp_name']);
     if ($ext !== 'pdf' || !str_contains($mime, 'pdf')) {
-        flash('error', 'El archivo debe ser un PDF válido.');
+        mensajeFlash('error', 'El archivo debe ser un PDF válido.');
         header('Location: proyecto_formativo.php');
         exit;
     }
@@ -49,7 +49,7 @@ if ($accion === 'parsear') {
     }
     $rutaTemp = $dirTemp . 'pf_' . uniqid() . '.pdf';
     if (!move_uploaded_file($archivo['tmp_name'], $rutaTemp)) {
-        flash('error', 'No se pudo guardar el archivo temporalmente.');
+        mensajeFlash('error', 'No se pudo guardar el archivo temporalmente.');
         header('Location: proyecto_formativo.php');
         exit;
     }
@@ -64,7 +64,7 @@ if ($accion === 'parsear') {
 
     if (!$ok) {
         @unlink($rutaTemp);
-        flash('error', implode(' ', $importador->erroresParseo));
+        mensajeFlash('error', implode(' ', $importador->erroresParseo));
         header('Location: proyecto_formativo.php');
         exit;
     }
@@ -85,7 +85,7 @@ if ($accion === 'parsear') {
 // ── Confirmar importación ─────────────────────────────────────────────────
 if ($accion === 'importar') {
     if (empty($_SESSION['pf_preview']) || empty($_SESSION['pf_ruta_temp'])) {
-        flash('error', 'No hay datos en espera de importación. Carga el PDF nuevamente.');
+        mensajeFlash('error', 'No hay datos en espera de importación. Carga el PDF nuevamente.');
         header('Location: proyecto_formativo.php');
         exit;
     }
@@ -101,7 +101,7 @@ if ($accion === 'importar') {
         $stats = $importador->importar();
         $_SESSION['pf_resultado'] = $stats;
     } catch (\Throwable $e) {
-        flash('error', 'Error durante la importación: ' . $e->getMessage());
+        mensajeFlash('error', 'Error durante la importación: ' . $e->getMessage());
     }
 
     // Limpiar archivo temp y preview

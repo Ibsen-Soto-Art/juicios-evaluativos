@@ -344,11 +344,14 @@ class Juicio
                 "SELECT `documentoAprendiz`,
                         CONCAT(`apellidos`, ', ', `nombres`) AS nombreCompleto
                  FROM `aprendiz`
-                 WHERE `nombres` LIKE :b OR `apellidos` LIKE :b OR `documentoAprendiz` LIKE :b
+                 WHERE `nombres` LIKE :b1 OR `apellidos` LIKE :b2 OR `documentoAprendiz` LIKE :b3
                  ORDER BY `apellidos`, `nombres`
                  LIMIT 100"
             );
-            $stmt->bindValue(':b', '%' . $busqueda . '%');
+            $like = '%' . $busqueda . '%';
+            $stmt->bindValue(':b1', $like);
+            $stmt->bindValue(':b2', $like);
+            $stmt->bindValue(':b3', $like);
             $stmt->execute();
         } else {
             $stmt = $this->pdo->query(

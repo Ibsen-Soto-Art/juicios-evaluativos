@@ -18,7 +18,7 @@ services:
       DB_USER: ${DB_USERNAME}
       DB_PASS: ${DB_PASSWORD}
     volumes:
-      - ./uploads:/var/www/html/uploads
+      - ./uploads:/var/www/html/uploads:z
     mem_limit: 200m
 
   db:
@@ -33,7 +33,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./sql/juicios_evaluativos_phpmyadmin.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./sql/juicios_evaluativos_phpmyadmin.sql:/docker-entrypoint-initdb.d/init.sql:z
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 5s

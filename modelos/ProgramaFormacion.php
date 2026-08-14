@@ -89,10 +89,10 @@ class ProgramaFormacion
     {
         $stmt = $this->pdo->prepare(
             "SELECT
-                (SELECT COUNT(*) FROM ficha       WHERE idPrograma = :id) AS fichas,
-                (SELECT COUNT(*) FROM competencia WHERE idPrograma = :id) AS competencias"
+                (SELECT COUNT(*) FROM ficha       WHERE idPrograma = :id1) AS fichas,
+                (SELECT COUNT(*) FROM competencia WHERE idPrograma = :id2) AS competencias"
         );
-        $stmt->execute([':id' => $id]);
+        $stmt->execute([':id1' => $id, ':id2' => $id]);
         $refs = $stmt->fetch();
 
         if ((int)$refs['fichas'] > 0) {

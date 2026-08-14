@@ -1,22 +1,24 @@
+SET NAMES utf8mb4;
+
 CREATE TABLE tipodocumento (
-  idTipoDocumento INT PRIMARY KEY,
+  idTipoDocumento INT PRIMARY KEY AUTO_INCREMENT,
   nombre VARCHAR(50),
   sigla VARCHAR(5)
 );
 
 CREATE TABLE estadoaprendiz (
-  idEstadoAprendiz INT PRIMARY KEY,
+  idEstadoAprendiz INT PRIMARY KEY AUTO_INCREMENT,
   nombreEstado VARCHAR(50)
 );
 
 CREATE TABLE regional (
-  idRegional INT PRIMARY KEY,
+  idRegional INT PRIMARY KEY AUTO_INCREMENT,
   nombreRegional VARCHAR(100),
   departamento VARCHAR(50)
 );
 
 CREATE TABLE programaformacion (
-  idPrograma INT PRIMARY KEY,
+  idPrograma INT PRIMARY KEY AUTO_INCREMENT,
   codigoPrograma VARCHAR(20),
   nombrePrograma VARCHAR(200),
   nivel VARCHAR(50)
@@ -51,7 +53,7 @@ CREATE TABLE ficha (
 );
 
 CREATE TABLE detalleformacion (
-  idDetalleFormacion INT PRIMARY KEY,
+  idDetalleFormacion INT PRIMARY KEY AUTO_INCREMENT,
   documentoAprendiz VARCHAR(20),
   numeroFicha VARCHAR(50),
   fechaIngreso DATE,
@@ -61,7 +63,7 @@ CREATE TABLE detalleformacion (
 );
 
 CREATE TABLE competencia (
-  idCompetencia INT PRIMARY KEY,
+  idCompetencia INT PRIMARY KEY AUTO_INCREMENT,
   codigoCompetencia VARCHAR(30),
   nombreCompetencia VARCHAR(255),
   idPrograma INT,
@@ -69,7 +71,7 @@ CREATE TABLE competencia (
 );
 
 CREATE TABLE resultadoaprendizaje (
-  idResultadoAprendizaje INT PRIMARY KEY,
+  idResultadoAprendizaje INT PRIMARY KEY AUTO_INCREMENT,
   codigoResultado VARCHAR(30),
   nombreResultadoAprendizaje VARCHAR(255),
   idCompetencia INT,
@@ -87,7 +89,7 @@ CREATE TABLE funcionario (
 );
 
 CREATE TABLE juicioevaluacion (
-  idJuicioEvaluacion INT PRIMARY KEY,
+  idJuicioEvaluacion INT PRIMARY KEY AUTO_INCREMENT,
   documentoAprendiz VARCHAR(20),
   idResultadoAprendizaje INT,
   documentoFuncionario VARCHAR(20),
@@ -100,14 +102,14 @@ CREATE TABLE juicioevaluacion (
 );
 
 CREATE TABLE subestado (
-  idSubEstado INT PRIMARY KEY,
+  idSubEstado INT PRIMARY KEY AUTO_INCREMENT,
   nombreSubEstado VARCHAR(100),
   idEstadoAprendiz INT,
   FOREIGN KEY (idEstadoAprendiz) REFERENCES estadoaprendiz(idEstadoAprendiz)
 );
 
 CREATE TABLE detallesubestado (
-  idDetalleSubEstado INT PRIMARY KEY,
+  idDetalleSubEstado INT PRIMARY KEY AUTO_INCREMENT,
   documentoAprendiz VARCHAR(20),
   idSubEstado INT,
   fechaInicio DATETIME,
@@ -140,3 +142,30 @@ CREATE TABLE usuario (
 -- Cuenta administradora de prueba — clave: admin123 (cámbiala tras el primer ingreso)
 INSERT INTO usuario (documentoFuncionario, email, passwordHash, rol, activo)
 VALUES (NULL, 'admin@sena.edu.co', '$2y$12$l6072WMLA1Zf8eHIyWAdbu.N5tJ5dMSkqxLlA.YJQgdrnKEv13ZO6', 'admin', 1);
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Catálogos base: sin CRUD propio en la aplicación, requeridos por los
+-- formularios de aprendices/funcionarios y por los importadores.
+-- ─────────────────────────────────────────────────────────────────────────
+INSERT INTO tipodocumento (nombre, sigla) VALUES
+  ('Cédula de ciudadanía',    'CC'),
+  ('Tarjeta de identidad',    'TI'),
+  ('Cédula de extranjería',   'CE'),
+  ('Pasaporte',               'PA'),
+  ('Registro civil',          'RC');
+
+-- Nombres exactos requeridos por el código (Aprendiz::idEstadoTrasladado(),
+-- ImportadorSofiaPlus::mapearEstadoAprendiz(), dashboard).
+INSERT INTO estadoaprendiz (nombreEstado) VALUES
+  ('En formación'),
+  ('Retirado'),
+  ('Trasladado'),
+  ('Egresado');
+
+INSERT INTO subestado (nombreSubEstado, idEstadoAprendiz) VALUES
+  ('Retiro voluntario',                 (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Retirado')),
+  ('Cancelado Por Mal Comportamiento',  (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Retirado')),
+  ('Cancelado por inasistencia',        (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Retirado')),
+  ('Cancelado por bajo rendimiento',    (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Retirado')),
+  ('Traslado de regional',              (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Trasladado')),
+  ('Traslado de programa',              (SELECT idEstadoAprendiz FROM estadoaprendiz WHERE nombreEstado = 'Trasladado'));

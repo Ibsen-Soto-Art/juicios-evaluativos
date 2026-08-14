@@ -79,10 +79,10 @@ class Regional
         // Bloquear si tiene aprendices o fichas asociadas
         $stmt = $this->pdo->prepare(
             "SELECT
-                (SELECT COUNT(*) FROM `aprendiz` WHERE `idRegional` = :id) AS aprendices,
-                (SELECT COUNT(*) FROM `ficha`    WHERE `idRegional` = :id) AS fichas"
+                (SELECT COUNT(*) FROM `aprendiz` WHERE `idRegional` = :id1) AS aprendices,
+                (SELECT COUNT(*) FROM `ficha`    WHERE `idRegional` = :id2) AS fichas"
         );
-        $stmt->execute([':id' => $id]);
+        $stmt->execute([':id1' => $id, ':id2' => $id]);
         $refs = $stmt->fetch();
 
         if ((int)$refs['aprendices'] > 0) {
